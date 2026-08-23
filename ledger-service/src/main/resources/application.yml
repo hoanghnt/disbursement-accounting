@@ -1,0 +1,16 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ledger-service
+  jackson:
+    # Hợp đồng API yêu cầu các trường null vẫn xuất hiện trong response
+    # (ví dụ journalEntryId: null ở /postings/preview), nên không nén null đi.
+    default-property-inclusion: always
+    # Không khai báo write-dates-as-timestamps: Spring Boot 4 chạy trên Jackson 3
+    # (tools.jackson), nơi feature đó đã bị bỏ và java.time mặc định ra ISO-8601.
+
+logging:
+  level:
+    com.example.ledger: INFO

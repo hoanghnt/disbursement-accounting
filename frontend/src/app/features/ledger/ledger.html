@@ -1,0 +1,167 @@
+<header class="page-head">
+  <h1 class="page-title">Sổ cái</h1>
+  <span class="spacer"></span>
+  <button matIconButton (click)="reload()" matTooltip="Tải lại">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="top-bar" />
+}
+
+@if (trialBalance(); as trial) {
+  <!--
+    The trial balance is the system's most important verdict, so it takes the first and largest
+    band rather than hiding inside one of the tables below.
+  -->
+  <section class="card verdict-card" [class.verdict-card--bad]="!trial.balanced">
+    <div class="verdict">
+      <mat-icon>{{ trial.balanced ? 'verified' : 'error' }}</mat-icon>
+      <div>
+        <strong>{{ trial.balanced ? 'Cân đối' : 'Lệch' }}</strong>
+        <span>Tổng Nợ toàn hệ thống {{ trial.balanced ? 'bằng' : 'khác' }} tổng Có</span>
+      </div>
+    </div>
+
+    <div class="figures">
+      <div>
+        <span class="figure-label">Tổng Nợ</span>
+        <span class="figure amount">{{ trial.grandTotalDebit | money }}</span>
+      </div>
+      <div>
+        <span class="figure-label">Tổng Có</span>
+        <span class="figure amount">{{ trial.grandTotalCredit | money }}</span>
+      </div>
+      <div>
+        <!-- `asOf` is a date, not a timestamp — adding a time would invent a 00:00:00. -->
+        <span class="figure-label">Ngày chốt</span>
+        <span class="figure num">{{ trial.asOf | date: 'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="card">
+  <h2 class="section-title">Số dư tài khoản</h2>
+  <p class="hint">
+    Số dư tính theo vế thường của tài khoản: tài khoản vế Nợ lấy Nợ trừ Có, tài khoản vế Có lấy Có
+    trừ Nợ. Nhờ vậy một lệnh giải ngân làm cả hai tài khoản đều dương.
+  </p>
+
+  <table mat-table [dataSource]="accounts()" class="data-table">
+    <ng-container matColumnDef="accountNo">
+      <th mat-header-cell *matHeaderCellDef>Số hiệu</th>
+      <td mat-cell *matCellDef="let row" class="num strong">{{ row.accountNo }}</td>
+    </ng-container>
+    <ng-container matColumnDef="accountName">
+      <th mat-header-cell *matHeaderCellDef>Tên tài khoản</th>
+      <td mat-cell *matCellDef="let row">{{ row.accountName }}</td>
+    </ng-container>
+    <ng-container matColumnDef="normalBalance">
+      <th mat-header-cell *matHeaderCellDef>Vế thường</th>
+      <td mat-cell *matCellDef="let row">
+        <span class="side" [class.side--debit]="row.normalBalance === 'DEBIT'">
+          {{ row.normalBalance === 'DEBIT' ? 'Nợ' : 'Có' }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="totalDebit">
+      <th mat-header-cell *matHeaderCellDef class="right">Phát sinh Nợ</th>
+      <td mat-cell *matCellDef="let row" class="right amount soft">
+        {{ row.totalDebit | money }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="totalCredit">
+      <th mat-header-cell *matHeaderCellDef class="right">Phát sinh Có</th>
+      <td mat-cell *matCellDef="let row" class="right amount soft">
+        {{ row.totalCredit | money }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="balance">
+      <th mat-header-cell *matHeaderCellDef class="right">Số dư</th>
+      <td mat-cell *matCellDef="let row" class="right amount strong">{{ row.balance | money }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="accountColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: accountColumns"></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2 class="section-title">Bút toán</h2>
+  <p class="hint">
+    Sổ chỉ ghi thêm. Huỷ một lệnh không xoá bút toán cũ mà sinh thêm một bút toán đảo, và bút toán
+    gốc được đánh dấu đã bị đảo.
+  </p>
+
+  @for (item of entries(); track item.journalEntryId) {
+    <article class="entry" [class.entry--highlight]="item.journalEntryId === entry()">
+      <div class="entry-head">
+        <strong class="entry-id num">{{ item.journalEntryId }}</strong>
+        <span class="tag">{{ transactionLabel(item) }}</span>
+        @if (item.reversalOf) {
+          <span class="tag tag--reversal" matTooltip="Bút toán này đảo lại {{ item.reversalOf }}">
+            đảo của {{ item.reversalOf }}
+          </span>
+        }
+        @if (item.reversedBy) {
+          <span class="tag tag--reversed" matTooltip="Đã bị {{ item.reversedBy }} đảo lại">
+            đã bị đảo
+          </span>
+        }
+        <span class="spacer"></span>
+        <span class="meta num">
+          hiệu lực {{ item.valueDate | date: 'dd/MM/yyyy' }} ·
+          ghi sổ {{ item.postedAt | date: 'dd/MM/yyyy HH:mm:ss' }} ·
+          {{ item.createdBy }}
+        </span>
+      </div>
+
+      @if (referenceOf(item).length) {
+        <p class="reference">
+          @for (pair of referenceOf(item); track pair.key) {
+            <span class="pair"><em>{{ pair.key }}</em> {{ pair.value }}</span>
+          }
+        </p>
+      }
+
+      <table mat-table [dataSource]="item.lines" class="data-table lines">
+        <ng-container matColumnDef="side">
+          <th mat-header-cell *matHeaderCellDef>Vế</th>
+          <td mat-cell *matCellDef="let line">
+            <span class="side" [class.side--debit]="line.side === 'DEBIT'">
+              {{ line.side === 'DEBIT' ? 'Nợ' : 'Có' }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="accountNo">
+          <th mat-header-cell *matHeaderCellDef>Số hiệu</th>
+          <td mat-cell *matCellDef="let line" class="num">{{ line.accountNo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="accountName">
+          <th mat-header-cell *matHeaderCellDef>Tên tài khoản</th>
+          <td mat-cell *matCellDef="let line">{{ line.accountName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef class="right">Số tiền</th>
+          <td mat-cell *matCellDef="let line" class="right amount">{{ line.amount | money }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="lineColumns"></tr>
+        <tr mat-row *matRowDef="let line; columns: lineColumns"></tr>
+      </table>
+
+      <p class="totals">
+        Tổng Nợ <strong class="amount">{{ item.totalDebit | money }}</strong>
+        <span class="dot">·</span>
+        Tổng Có <strong class="amount">{{ item.totalCredit | money }}</strong>
+      </p>
+    </article>
+  } @empty {
+    <div class="empty-state">
+      <mat-icon>menu_book</mat-icon>
+      <p>Sổ cái chưa có bút toán nào. Duyệt một lệnh giải ngân để sinh bút toán đầu tiên.</p>
+    </div>
+  }
+</section>

@@ -1,0 +1,18 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: disbursement-service
+  jackson:
+    default-property-inclusion: always
+
+ledger:
+  base-url: http://localhost:8082
+  # Timeout để ngắn để nhìn thấy được hành vi giữ lệnh ở POSTING khi demo (BR-10).
+  connect-timeout: 2s
+  read-timeout: 3s
+
+logging:
+  level:
+    com.example.disbursement: INFO

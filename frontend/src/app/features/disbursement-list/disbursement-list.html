@@ -1,0 +1,109 @@
+<header class="page-head">
+  <h1 class="page-title">Lệnh giải ngân</h1>
+  @if (total() !== null) {
+    <span class="count">{{ total() }} lệnh</span>
+  }
+
+  <span class="spacer"></span>
+
+  <!--
+    The filter uses button plus menu rather than mat-form-field: there is no form here, and an
+    input with a floating label is taller than the buttons beside it, skewing the whole header.
+  -->
+  <button matButton class="filter-button" [matMenuTriggerFor]="statusMenu">
+    <mat-icon>filter_list</mat-icon>
+    {{ labelOf(statusFilter()) }}
+    <mat-icon iconPositionEnd>expand_more</mat-icon>
+  </button>
+
+  <mat-menu #statusMenu="matMenu" xPosition="before">
+    <button mat-menu-item (click)="onStatusFilterChanged('ALL')">
+      <mat-icon>{{ statusFilter() === 'ALL' ? 'check' : 'remove' }}</mat-icon>
+      Tất cả
+    </button>
+    @for (status of statuses; track status) {
+      <button mat-menu-item (click)="onStatusFilterChanged(status)">
+        <mat-icon>{{ statusFilter() === status ? 'check' : 'remove' }}</mat-icon>
+        {{ labelOf(status) }}
+      </button>
+    }
+  </mat-menu>
+
+  <button matIconButton (click)="reload()" matTooltip="Tải lại">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button matButton="filled" (click)="openCreateDialog()">
+    <mat-icon>add</mat-icon>
+    Tạo lệnh
+  </button>
+</header>
+
+<div class="card card--flush">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (rows().length) {
+    <table mat-table [dataSource]="rows()" class="data-table">
+      <ng-container matColumnDef="disbursementId">
+        <th mat-header-cell *matHeaderCellDef>Mã lệnh</th>
+        <td mat-cell *matCellDef="let row" class="id-cell">{{ row.disbursementId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="contractNo">
+        <th mat-header-cell *matHeaderCellDef>Khế ước</th>
+        <td mat-cell *matCellDef="let row" class="num">{{ row.contractNo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="customerName">
+        <th mat-header-cell *matHeaderCellDef>Khách hàng</th>
+        <td mat-cell *matCellDef="let row">{{ row.customerName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef class="right">Số tiền</th>
+        <td mat-cell *matCellDef="let row" class="right amount">{{ row.amount | money }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+        <td mat-cell *matCellDef="let row"><app-status-chip [status]="row.status" /></td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdBy">
+        <th mat-header-cell *matHeaderCellDef>Người tạo</th>
+        <td mat-cell *matCellDef="let row">{{ row.createdBy }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef class="right">Thời điểm tạo</th>
+        <td mat-cell *matCellDef="let row" class="right num muted">
+          {{ row.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="chevron">
+        <th mat-header-cell *matHeaderCellDef aria-label="Mở chi tiết"></th>
+        <td mat-cell *matCellDef="let row" class="chevron">
+          <mat-icon>chevron_right</mat-icon>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columns"
+        class="row-link"
+        [routerLink]="['/disbursements', row.disbursementId]"></tr>
+    </table>
+  } @else if (!loading()) {
+    <div class="empty-state">
+      <mat-icon>receipt_long</mat-icon>
+      @if (statusFilter() === 'ALL') {
+        <p>Chưa có lệnh giải ngân nào. Bấm “Tạo lệnh” để bắt đầu.</p>
+      } @else {
+        <p>Không có lệnh nào ở trạng thái “{{ labelOf(statusFilter()) }}”.</p>
+      }
+    </div>
+  }
+</div>

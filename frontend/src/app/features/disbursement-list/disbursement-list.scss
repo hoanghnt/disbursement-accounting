@@ -1,0 +1,48 @@
+.count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.filter-button {
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+}
+
+.id-cell {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* The whole row links to the detail screen, so there is no separate "View" button. */
+.row-link {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--app-page-bg);
+  }
+
+  &:hover .chevron mat-icon {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+}
+
+/* The chevron only hints "clickable", so it stays dim until the row is hovered. */
+.chevron {
+  width: 40px;
+  text-align: right;
+
+  mat-icon {
+    color: var(--mat-sys-on-surface-variant);
+    opacity: 0.4;
+    transition: opacity 120ms ease, transform 120ms ease;
+  }
+}

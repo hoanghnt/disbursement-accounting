@@ -1,0 +1,59 @@
+<h2 mat-dialog-title>Tạo lệnh giải ngân</h2>
+
+<mat-dialog-content>
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Khế ước</mat-label>
+      <mat-select
+        formControlName="contractNo"
+        panelClass="contract-panel"
+        (selectionChange)="onContractSelected($event.value)">
+        <!-- The closed control shows only id and name; limit and status matter while choosing. -->
+        <mat-select-trigger>{{ selectedContractLabel() }}</mat-select-trigger>
+        @for (contract of contracts(); track contract.contractNo) {
+          <mat-option [value]="contract.contractNo">
+            <span class="contract-line">{{ contract.contractNo }} — {{ contract.customerName }}</span>
+            <span class="contract-meta">
+              hạn mức {{ contract.limitAmount | money }} · {{ statusLabel(contract.status)
+              }}{{ contract.disbursed ? ' · đã giải ngân' : '' }}
+            </span>
+          </mat-option>
+        }
+      </mat-select>
+      <mat-hint>Khế ước chưa duyệt vẫn chọn được — quy tắc do máy chủ quyết định</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Tài khoản nhận</mat-label>
+      <input matInput formControlName="customerAccountNo" placeholder="4211-0001" />
+      <mat-hint>Điền sẵn theo khế ước, sửa được để thử nhánh lỗi</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Số tiền (VND)</mat-label>
+      <input matInput formControlName="amount" inputmode="numeric" placeholder="100000000" />
+      @if (form.controls.amount.hasError('pattern')) {
+        <mat-error>Chỉ nhập chữ số, không dấu phân cách</mat-error>
+      } @else if (form.controls.amount.value) {
+        <mat-hint class="amount-hint">{{ form.controls.amount.value | money }} VND</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Ngày hiệu lực</mat-label>
+      <input matInput type="date" formControlName="valueDate" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Diễn giải</mat-label>
+      <textarea matInput formControlName="note" rows="2"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton (click)="cancel()">Huỷ</button>
+  <button matButton="filled" [disabled]="form.invalid || submitting()" (click)="submit()">
+    Tạo lệnh
+  </button>
+</mat-dialog-actions>

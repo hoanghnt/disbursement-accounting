@@ -1,0 +1,231 @@
+@use '@angular/material' as mat;
+@use './styles/theme-colors' as theme;
+
+// Palette generated with `ng generate @angular/material:theme-color` from navy #12508C.
+// Density -1 to shorten the tables: all three screens are lookup screens, where seeing more rows
+// at once matters more than breathing room.
+html {
+  height: 100%;
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: theme.$primary-palette,
+        tertiary: theme.$tertiary-palette,
+      ),
+      typography: Roboto,
+      density: -1,
+    )
+  );
+}
+
+:root {
+  --app-page-bg: #f2f5f9;
+  --app-card-bg: #fff;
+  --app-border: #e3e8ef;
+  --app-radius: 14px;
+  --app-shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 5%);
+
+  // Debit and credit must stay distinguishable in black and white, so colour is only the second
+  // layer of information; the first is always the words "Nợ" / "Có".
+  --app-debit: #a3372f;
+  --app-credit: #1d5fa8;
+  --app-positive: #146c43;
+  --app-negative: #b3261e;
+  --app-warn-bg: #fff6e5;
+  --app-warn-fg: #6b4a00;
+  --app-error-bg: #fdecea;
+  --app-error-fg: #8c1d18;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--app-page-bg);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+// ---------------------------------------------------------------------------
+// Shared classes for all three screens. Kept here rather than repeated in each component .scss,
+// because the three screens must read as one product, not three unrelated pages.
+// ---------------------------------------------------------------------------
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  min-height: 40px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.card {
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.card--flush {
+  padding: 8px 8px 4px;
+}
+
+.section-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.hint {
+  margin: 0 0 16px;
+  max-width: 78ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.data-table {
+  width: 100%;
+  background: transparent;
+
+  th.mat-mdc-header-cell {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--mat-sys-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  td.mat-mdc-cell {
+    font-size: 14px;
+  }
+}
+
+.right {
+  text-align: right;
+}
+
+// Tabular figures so money columns line up when scanned.
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.side {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--app-credit);
+}
+
+.side--debit {
+  color: var(--app-debit);
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-radius: var(--app-radius);
+  line-height: 1.55;
+  font-size: 14px;
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+// Amber for warnings, red for errors. POSTING is "not known yet", not "broken".
+.banner--warn {
+  background: var(--app-warn-bg);
+  color: var(--app-warn-fg);
+}
+
+.banner--error {
+  background: var(--app-error-bg);
+  color: var(--app-error-fg);
+}
+
+.code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 7%);
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  font-size: 12px;
+}
+
+/*
+  The contract picker panel lives in the CDK overlay, outside the component's DOM tree, so its
+  styles have to sit here. Material options are one line tall by default; widened to two so the
+  contract id and the limit/status pair do not have to share a single row.
+*/
+.contract-panel {
+  .mat-mdc-option {
+    height: auto;
+    min-height: 56px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .mat-mdc-option .mdc-list-item__primary-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.35;
+  }
+
+  .contract-line {
+    font-size: 14px;
+  }
+
+  .contract-meta {
+    font-size: 12px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    opacity: 0.35;
+  }
+
+  p {
+    margin: 0;
+    max-width: 44ch;
+    line-height: 1.55;
+  }
+}

@@ -1,0 +1,39 @@
+<mat-toolbar class="app-bar">
+  <a class="brand" routerLink="/disbursements">
+    <mat-icon>account_balance</mat-icon>
+    <span>Bút toán giải ngân</span>
+  </a>
+
+  <nav class="nav">
+    <a routerLink="/disbursements" routerLinkActive="active">Lệnh giải ngân</a>
+    <a routerLink="/ledger" routerLinkActive="active">Sổ cái</a>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <!--
+    Switching roles is a constant action while demoing four-eyes, so it stays in the header.
+    Button plus menu instead of mat-form-field: a form field in a toolbar has its floating label
+    collide with the outline, and there is no form here to fill in anyway.
+  -->
+  <button matButton class="role-button" [matMenuTriggerFor]="roleMenu">
+    <mat-icon>person</mat-icon>
+    <span class="role-name">{{ userId() }}</span>
+    <span class="role-tag">{{ roleLabel() }}</span>
+    <mat-icon iconPositionEnd>expand_more</mat-icon>
+  </button>
+
+  <mat-menu #roleMenu="matMenu" xPosition="before">
+    @for (role of roles; track role.id) {
+      <button mat-menu-item (click)="switchRole(role.id)">
+        <mat-icon>{{ userId() === role.id ? 'check' : 'person_outline' }}</mat-icon>
+        <span class="menu-role">{{ role.id }}</span>
+        <span class="menu-tag">{{ role.label }}</span>
+      </button>
+    }
+  </mat-menu>
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>

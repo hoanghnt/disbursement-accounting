@@ -1,0 +1,7 @@
+{
+  "/api/v1/disbursements": { "target": "http://localhost:8081", "secure": false },
+  "/api/v1/contracts": { "target": "http://localhost:8081", "secure": false },
+  "/api/v1/journal-entries": { "target": "http://localhost:8082", "secure": false },
+  "/api/v1/accounts": { "target": "http://localhost:8082", "secure": false },
+  "/api/v1/reports": { "target": "http://localhost:8082", "secure": false }
+}

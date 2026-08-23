@@ -1,0 +1,158 @@
+.top-bar {
+  margin-bottom: 12px;
+}
+
+.verdict-card {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  border-color: #b7dfc8;
+  background: linear-gradient(180deg, #f2fbf5 0%, var(--app-card-bg) 100%);
+}
+
+.verdict-card--bad {
+  border-color: #f0bab5;
+  background: linear-gradient(180deg, #fdf3f2 0%, var(--app-card-bg) 100%);
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--app-positive);
+
+  mat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 36px;
+  }
+
+  strong {
+    display: block;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.verdict-card--bad .verdict {
+  color: var(--app-negative);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px;
+  margin-left: auto;
+}
+
+.figure-label {
+  display: block;
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.figure {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+/* Period totals are supporting figures; the balance column is the conclusion, so those two are lighter. */
+.soft {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 400;
+}
+
+.entry {
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* The entry just linked to from the request detail screen. */
+.entry--highlight {
+  border-color: var(--app-positive);
+  box-shadow: 0 0 0 3px rgb(20 108 67 / 12%);
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.entry-id {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tag--reversal {
+  background: var(--app-warn-bg);
+  color: var(--app-warn-fg);
+}
+
+.tag--reversed {
+  background: var(--app-error-bg);
+  color: var(--app-error-fg);
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.reference {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+
+  em {
+    font-style: normal;
+    opacity: 0.65;
+  }
+}
+
+.lines {
+  margin-top: 4px;
+}
+
+.totals {
+  margin: 10px 0 0;
+  text-align: right;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dot {
+  margin: 0 8px;
+  opacity: 0.5;
+}

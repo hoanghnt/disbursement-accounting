@@ -1,0 +1,197 @@
+@if (loading() || busy()) {
+  <mat-progress-bar mode="indeterminate" class="top-bar" />
+}
+
+@if (detail(); as item) {
+  <header class="page-head">
+    <a matIconButton routerLink="/disbursements" matTooltip="Về danh sách">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <h1 class="page-title">{{ item.disbursementId }}</h1>
+    <app-status-chip [status]="item.status" />
+    <span class="spacer"></span>
+
+    @if (canDecide()) {
+      <button matButton (click)="reject()" [disabled]="busy()">
+        <mat-icon>close</mat-icon>
+        Từ chối
+      </button>
+      <button matButton="filled" (click)="approve()" [disabled]="busy()">
+        <mat-icon>check</mat-icon>
+        Duyệt
+      </button>
+    }
+    @if (canRetry()) {
+      <button matButton="filled" (click)="retry()" [disabled]="busy()">
+        <mat-icon>refresh</mat-icon>
+        Thử lại
+      </button>
+    }
+    @if (canReverse()) {
+      <button matButton (click)="reverse()" [disabled]="busy()" class="danger-button">
+        <mat-icon>undo</mat-icon>
+        Huỷ lệnh
+      </button>
+    }
+  </header>
+
+  @if (isPending() && isOwnRequest()) {
+    <p class="banner banner--warn">
+      <mat-icon>groups</mat-icon>
+      <span>
+        Bạn đang ở vai <strong>{{ item.createdBy }}</strong> — chính là người tạo lệnh này, nên
+        không có nút duyệt. Nguyên tắc bốn mắt: người tạo và người duyệt phải là hai người khác
+        nhau. Đổi vai trên thanh trên cùng để duyệt lệnh.
+      </span>
+    </p>
+  }
+
+  @if (item.status === 'POSTING') {
+    <p class="banner banner--warn">
+      <mat-icon>hourglass_empty</mat-icon>
+      <span>
+        Đã gửi sang sổ cái nhưng chưa nhận được câu trả lời chắc chắn. Trạng thái này
+        <strong>không</strong> có nghĩa là thất bại — bấm Thử lại, hệ thống gọi lại bằng đúng khoá
+        chống trùng cũ nên không thể sinh ra bút toán thứ hai.
+      </span>
+    </p>
+  }
+
+  @if (item.status === 'FAILED' && item.errorCode) {
+    <p class="banner banner--error">
+      <mat-icon>error_outline</mat-icon>
+      <span>Sổ cái từ chối bút toán: <span class="code">{{ item.errorCode }}</span></span>
+    </p>
+  }
+
+  <div class="layout">
+    <div class="col">
+      <section class="card">
+        <h2 class="section-title">Thông tin lệnh</h2>
+        <p class="headline amount">{{ item.amount | money }} <small>VND</small></p>
+
+        <dl class="fields">
+          <div><dt>Khế ước</dt><dd class="num">{{ item.contractNo }}</dd></div>
+          <div><dt>Khách hàng</dt><dd>{{ item.customerName }}</dd></div>
+          <div><dt>Tài khoản nhận</dt><dd class="num">{{ item.customerAccountNo }}</dd></div>
+          <div><dt>Ngày hiệu lực</dt><dd>{{ item.valueDate | date: 'dd/MM/yyyy' }}</dd></div>
+          <div class="wide"><dt>Diễn giải</dt><dd>{{ item.note || '—' }}</dd></div>
+        </dl>
+      </section>
+
+      @if (item.preview; as preview) {
+        <section class="card">
+          <h2 class="section-title">Xem trước bút toán</h2>
+          <p class="hint">
+            Sổ cái dựng sẵn bút toán từ bảng rule hạch toán mà chưa ghi gì. Checker nhìn đúng cặp
+            tài khoản sắp được ghi trước khi bấm duyệt.
+          </p>
+
+          <table mat-table [dataSource]="preview.lines" class="data-table">
+            <ng-container matColumnDef="lineNo">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let line">{{ line.lineNo }}</td>
+            </ng-container>
+            <ng-container matColumnDef="side">
+              <th mat-header-cell *matHeaderCellDef>Vế</th>
+              <td mat-cell *matCellDef="let line">
+                <span class="side" [class.side--debit]="line.side === 'DEBIT'">
+                  {{ line.side === 'DEBIT' ? 'Nợ' : 'Có' }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="accountNo">
+              <th mat-header-cell *matHeaderCellDef>Số hiệu</th>
+              <td mat-cell *matCellDef="let line" class="num">{{ line.accountNo }}</td>
+            </ng-container>
+            <ng-container matColumnDef="accountName">
+              <th mat-header-cell *matHeaderCellDef>Tên tài khoản</th>
+              <td mat-cell *matCellDef="let line">{{ line.accountName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef class="right">Số tiền</th>
+              <td mat-cell *matCellDef="let line" class="right amount">
+                {{ line.amount | money }}
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="previewColumns"></tr>
+            <tr mat-row *matRowDef="let line; columns: previewColumns"></tr>
+          </table>
+
+          <p class="totals">
+            Tổng Nợ <strong class="amount">{{ preview.totalDebit | money }}</strong>
+            <span class="dot">·</span>
+            Tổng Có <strong class="amount">{{ preview.totalCredit | money }}</strong>
+            @if (preview.totalDebit === preview.totalCredit) {
+              <span class="pill pill--ok">cân</span>
+            } @else {
+              <span class="pill pill--bad">lệch</span>
+            }
+          </p>
+        </section>
+      } @else if (isPending()) {
+        <section class="card">
+          <h2 class="section-title">Xem trước bút toán</h2>
+          <div class="empty-state">
+            <mat-icon>cloud_off</mat-icon>
+            <p>
+              Không lấy được bản xem trước — sổ cái đang không phản hồi. Phần còn lại của màn hình
+              vẫn dùng được bình thường.
+            </p>
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="col col--side">
+      <section class="card">
+        <h2 class="section-title">Bốn mắt</h2>
+
+        <ol class="trail">
+          <li class="done">
+            <span class="dot-marker"></span>
+            <div>
+              <span class="trail-role">Người tạo</span>
+              <strong>{{ item.createdBy }}</strong>
+              <span class="trail-time">{{ item.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
+            </div>
+          </li>
+          <li [class.done]="item.approvedBy">
+            <span class="dot-marker"></span>
+            <div>
+              <span class="trail-role">Người duyệt</span>
+              @if (item.approvedBy) {
+                <strong>{{ item.approvedBy }}</strong>
+                <span class="trail-time">{{ item.approvedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
+              } @else {
+                <span class="trail-time">Chưa có</span>
+              }
+            </div>
+          </li>
+          <li [class.done]="item.journalEntryId">
+            <span class="dot-marker"></span>
+            <div>
+              <span class="trail-role">Bút toán</span>
+              @if (item.journalEntryId) {
+                <a
+                  class="entry-link num"
+                  routerLink="/ledger"
+                  [queryParams]="{ entry: item.journalEntryId }">
+                  {{ item.journalEntryId }}
+                </a>
+              } @else {
+                <span class="trail-time">Chưa ghi sổ</span>
+              }
+            </div>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+} @else if (!loading()) {
+  <div class="empty-state">
+    <mat-icon>search_off</mat-icon>
+    <p>Không tìm thấy lệnh giải ngân này.</p>
+  </div>
+}
